@@ -2,6 +2,7 @@ import { stages } from './evidence-format.js';
 import FeePreview from './fee-preview.jsx';
 import EvidenceImport from './evidence-import.jsx';
 import ReplayDemo from './replay-demo.jsx';
+import LiveReplay from './live-replay.jsx';
 
 const names = { baseline: 'Before the change', candidate: 'Old accounting', corrected: 'Corrected accounting' };
 const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 });
@@ -100,6 +101,9 @@ function Evidence({ report, id }) {
   if (!report.fixtureHash) return null;
   const source = report.upstream;
   const officialSource = source?.url === 'https://solana.com/developers/docs/tokens/extensions/transfer-fees';
+  const runner = report.runner;
+  const workflowUrl = /^[\w.-]+\/[\w.-]+$/.test(runner?.repository ?? '') && /^\d{1,20}$/.test(runner?.runId ?? '')
+    ? `https://github.com/${runner.repository}/actions/runs/${runner.runId}` : null;
   return (
     <section className="panel evidence" aria-labelledby="evidence-heading">
       <div className="section-title">
@@ -111,6 +115,7 @@ function Evidence({ report, id }) {
         <div><dt>Fixture hash</dt><dd><code>{report.fixtureHash}</code></dd></div>
         <div><dt>Repeated replay</dt><dd>{report.deterministic ? 'Matched on independent runs' : 'Unverified'}</dd></div>
         <div><dt>Runtime</dt><dd>{report.environment}{report.runtimeVersions?.litesvm ? ` · v${report.runtimeVersions.litesvm}` : ''}</dd></div>
+        {workflowUrl && <div><dt>Runner</dt><dd><a href={workflowUrl}>GitHub Actions run ↗</a></dd></div>}
         {report.manifest && (
           <>
             <div><dt>Starting accounts</dt><dd><code>{report.manifest.startingTokenAccounts}</code></dd></div>
@@ -171,7 +176,7 @@ export function Report({ report, id, origin, children }) {
       <header className="topbar">
         <div className="wrap topbar-inner">
           <Brand />
-          <nav aria-label="Report navigation"><a href="#demo">Demo</a><a href="#trace">Trace</a><a href="#reproduce">Reproduce</a></nav>
+          <nav aria-label="Report navigation"><a href="#run">Run a replay</a><a href="#trace">Trace</a><a href="#reproduce">Reproduce</a></nav>
           <span className="report-origin"><span className="status-dot" aria-hidden="true" />{origin}</span>
         </div>
       </header>
@@ -181,7 +186,7 @@ export function Report({ report, id, origin, children }) {
             <p className="context">Solana release verification</p>
             <h1>See what changes<br className="hero-break" /> before you ship.</h1>
             <p className="description">Run the same payment and deposit before and after a token policy change. See what the apps record, what the accounts receive, and where they disagree.</p>
-            <div className="intro-actions"><a className="button primary" href="#demo">Try the demo ↓</a><a className="button" href="#trace">Inspect the evidence</a></div>
+            <div className="intro-actions"><a className="button primary" href="#run">Run a replay ↓</a><a className="button" href="#trace">Inspect the evidence</a></div>
           </div>
           <div className="policy-change">
             <span>Token-2022 transfer fee</span>
@@ -190,6 +195,8 @@ export function Report({ report, id, origin, children }) {
             <p>{amount(candidate.merchant.spendableCredit)} of {amount(candidate.merchant.debit)} tokens received</p>
           </div>
         </section>
+
+        <LiveReplay />
 
         <ReplayDemo recorded={Boolean(report.fixtureHash)} debit={amount(candidate.merchant.debit)}
           credit={amount(candidate.merchant.spendableCredit)} fee={amount(candidate.merchant.withheld)}

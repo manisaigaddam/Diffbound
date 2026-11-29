@@ -87,6 +87,12 @@ code { overflow-wrap: anywhere; font: .8125rem/1.5 ui-monospace, monospace; }
 .action { padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; text-decoration: none; }
 .preview, .replay-demo { display: grid; grid-template-columns: 1fr minmax(210px, .7fr); gap: 28px; }
 .replay-demo { margin-bottom: 22px; }
+.live-replay { margin-bottom: 18px; }
+.replay-inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-block: 16px; }
+.replay-inputs label { display: grid; gap: 5px; color: var(--muted); }
+.replay-inputs input, .replay-inputs select { min-width: 0; border: 1px solid var(--line); border-radius: 7px; padding: 8px; background: var(--background); color: var(--text); font: inherit; }
+.live-replay button:disabled { opacity: .6; cursor: wait; }
+.replay-status { margin-top: 7px; }
 .replay-demo h2 { font-size: 1.25rem; }
 .replay-decision { border-top: 1px solid var(--line); padding-top: 9px; }
 .preview h2 { font-size: 1.125rem; letter-spacing: -.02em; }
@@ -139,6 +145,7 @@ code { overflow-wrap: anywhere; font: .8125rem/1.5 ui-monospace, monospace; }
   .hero-break { display: none; }
   .policy-change { padding: 17px; }
   .preview, .replay-demo { grid-template-columns: 1fr; gap: 16px; }
+  .replay-inputs { grid-template-columns: 1fr 1fr; }
   .panel { padding-inline: 13px; }
   .evidence dl > div { grid-template-columns: 1fr; gap: 3px; }
 }

@@ -4,17 +4,19 @@ export const encode = (value) => JSON.stringify(value, (_, field) => typeof fiel
 export const digest = (value) => createHash('sha256').update(value).digest('hex');
 
 export function parseFixture(value) {
-  const { id, decimals, transfer, supply, maxFee, baselineBps, candidateBps, accounting, maxComputeIncrease } = value ?? {};
+  const { id, decimals, transfer, invoiceDue, supply, maxFee, baselineBps, candidateBps, accounting, maxComputeIncrease } = value ?? {};
   const amount = (field) => typeof field === 'string' && /^(0|[1-9]\d{0,19})$/.test(field) && BigInt(field) <= 2n ** 64n - 1n;
   const inRange = (number, max) => Number.isInteger(number) && number >= 0 && number <= max;
   if (id !== 'token-2022-transfer-fee' || !inRange(decimals, 9) ||
       ![transfer, supply, maxFee].every(amount) || BigInt(transfer) === 0n ||
+      (invoiceDue !== undefined && (!amount(invoiceDue) || BigInt(invoiceDue) === 0n)) ||
       BigInt(supply) < 2n * BigInt(transfer) ||
       ![baselineBps, candidateBps].every((bps) => inRange(bps, 10_000)) ||
       !['gross', 'net'].includes(accounting) || !inRange(maxComputeIncrease, 1_400_000)) {
     throw new Error('Invalid Token-2022 fixture. See scenarios/transfer-fee.json for its fields and types.');
   }
-  return { id, decimals, transfer, supply, maxFee, baselineBps, candidateBps, accounting, maxComputeIncrease };
+  return { id, decimals, transfer, ...(invoiceDue === undefined ? {} : { invoiceDue }), supply, maxFee,
+    baselineBps, candidateBps, accounting, maxComputeIncrease };
 }
 
 export function reconcile(run, due, accounting) {
@@ -36,7 +38,7 @@ export function reconcile(run, due, accounting) {
 }
 
 export function evaluateGate(fixture, baseline, candidate, tokenProgram, baselineResult) {
-  const accounting = reconcile(candidate, BigInt(fixture.transfer), fixture.accounting);
+  const accounting = reconcile(candidate, BigInt(fixture.invoiceDue ?? fixture.transfer), fixture.accounting);
   const snapshot = {
     coherent: baseline.clock.slot === candidate.clock.slot &&
       baseline.clock.epoch === candidate.clock.epoch &&

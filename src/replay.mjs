@@ -51,6 +51,7 @@ const fixture = parseFixture({
 });
 const scope = 'change-impact-lab/token-2022/fixture-v1';
 const transfer = BigInt(fixture.transfer);
+const due = BigInt(fixture.invoiceDue ?? fixture.transfer);
 const maximumFee = BigInt(fixture.maxFee);
 
 // Public, reproducible fixture identities. This runner uses an in-memory network only.
@@ -182,9 +183,9 @@ async function experiment() {
   const baseline = await replay(fixture.baselineBps);
   const candidate = await replay(fixture.candidateBps);
   const observations = {
-    baseline: reconcile(baseline, transfer, fixture.accounting),
-    candidate: reconcile(candidate, transfer, 'gross'),
-    corrected: reconcile(candidate, transfer, 'net'),
+    baseline: reconcile(baseline, due, fixture.accounting),
+    candidate: reconcile(candidate, due, 'gross'),
+    corrected: reconcile(candidate, due, 'net'),
   };
   assert.ok(observations.corrected.pass, 'The net-credit model must reconcile the measured balances');
   const gate = evaluateGate(fixture, baseline, candidate, TOKEN_2022_PROGRAM_ADDRESS, observations.baseline);

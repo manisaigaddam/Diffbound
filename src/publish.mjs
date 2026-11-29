@@ -22,6 +22,10 @@ const upstream = await readFile(new URL('../artifacts/upstream.json', import.met
   });
 const sha256 = (input) => createHash('sha256').update(input).digest('hex');
 if (upstream?.reportHash === sha256(rawReport)) report.upstream = upstream.source;
+const { GITHUB_REPOSITORY: repository, GITHUB_RUN_ID: runId, DIFFBOUND_JOB_ID: jobId } = process.env;
+if (/^[\w.-]+\/[\w.-]+$/.test(repository ?? '') && /^\d{1,20}$/.test(runId ?? '')) {
+  report.runner = { repository, runId, ...(jobId ? { jobId } : {}) };
+}
 const id = sha256(JSON.stringify(report));
 const headers = { apikey: key, 'Content-Type': 'application/json' };
 if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}`;

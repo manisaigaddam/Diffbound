@@ -8,7 +8,7 @@ export default function ReplayDemo({ recorded, debit, credit, fee, cases }) {
   return (
     <section className="panel replay-demo" id="demo" aria-labelledby="demo-title">
       <div>
-        <h2 id="demo-title">Try the replay</h2>
+        <h2 id="demo-title">Compare the recorded result</h2>
         <p className="section-note">
           {recorded
             ? 'Both choices use the same recorded Solana transfer. See how the accounting decision changes.'
@@ -16,9 +16,9 @@ export default function ReplayDemo({ recorded, debit, credit, fee, cases }) {
         </p>
         <div className="intro-actions" aria-label="Accounting comparison">
           <button type="button" className={`button ${selected === 'gross' ? 'primary' : ''}`}
-            aria-pressed={selected === 'gross'} onClick={() => setSelected('gross')}>Test original logic</button>
+            aria-pressed={selected === 'gross'} onClick={() => setSelected('gross')}>Show original result</button>
           <button type="button" className={`button ${selected === 'net' ? 'primary' : ''}`}
-            aria-pressed={selected === 'net'} onClick={() => setSelected('net')}>Test corrected logic</button>
+            aria-pressed={selected === 'net'} onClick={() => setSelected('net')}>Show corrected result</button>
         </div>
       </div>
       <div className="preview-result">

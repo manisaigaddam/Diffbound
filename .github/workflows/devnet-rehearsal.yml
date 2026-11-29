@@ -1,0 +1,54 @@
+name: Devnet Rehearsal
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  devnet:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --include=optional --no-audit --no-fund
+      - uses: actions/download-artifact@v6
+        with:
+          name: release-trace-vault-rehearsal
+          run-id: 46227806856
+          path: artifacts
+          github-token: ${{ github.token }}
+      - name: Install Solana CLI
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/install-agave" https://release.anza.xyz/v3.0.14/install
+          sh "$RUNNER_TEMP/install-agave"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Prepare dedicated devnet signer
+        env:
+          DEVNET_SIGNER: ${{ secrets.DIFFBOUND_DEVNET_KEYPAIR }}
+        run: |
+          umask 077
+          if [[ -n "$DEVNET_SIGNER" ]]; then
+            printf '%s' "$DEVNET_SIGNER" > "$RUNNER_TEMP/devnet-keypair.json"
+          else
+            solana-keygen new --no-bip39-passphrase --silent --outfile "$RUNNER_TEMP/devnet-keypair.json"
+            solana airdrop 2 --url https://api.devnet.solana.com --keypair "$RUNNER_TEMP/devnet-keypair.json"
+          fi
+      - name: Rehearse the upgrade on devnet
+        run: npm run vault:rehearse -- --devnet-keypair "$RUNNER_TEMP/devnet-keypair.json" artifacts/v1/rehearsal_vault.so artifacts/v2/rehearsal_vault.so
+      - name: Show the program address
+        run: |
+          node -e 'const proof = require("./artifacts/vault-devnet.json"); console.log("Program address:", proof.program); console.log("https://explorer.solana.com/address/" + proof.program + "?cluster=devnet")' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: diffbound-devnet-evidence
+          path: artifacts/vault-devnet.json

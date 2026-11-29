@@ -18,7 +18,9 @@ LiteSVM executes the real Token-2022 transfers. The invoice and the first vault 
 
 ## Try the public demo
 
-Open [Diffbound](https://diffbound.vercel.app), click **Try the demo**, then select **Test original logic** and **Test corrected logic**. A published run uses the same previously executed Token-2022 transfer for both choices. Open **Execution evidence** to see its inputs, compute measurements, and documentation capture. An illustrative example is labeled as such when a published run is unavailable.
+Open [Diffbound](https://diffbound.vercel.app), enter a transfer amount, invoice amount, and fee policy, and click **Run replay**. The form creates a Supabase job. The GitHub Actions worker runs fresh Token-2022 transfers with your inputs and returns a report link. The report shows measured spendable balances, compute use, and the results for the invoice and vault accounting models. **Compare the recorded result** lets you inspect the two accounting rules for an already completed run.
+
+Run [the live queue migration](supabase/live-replays.sql) after the report schema. The scheduled worker checks the queue about every five minutes depending on runner scheduling. For an interactive demo, start **Actions → Live Replay Worker → Run workflow** to keep a runner polling for twelve minutes. The public form accepts fixture values and dispatches only the fixed Token-2022 workloads.
 
 ## Publish a demo without AWS
 

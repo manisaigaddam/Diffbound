@@ -1,0 +1,33 @@
+name: Live Replay Worker
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '2/5 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: diffbound-live-worker
+  cancel-in-progress: false
+
+jobs:
+  replay:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --include=optional --no-audit --no-fund
+      - name: Work the replay queue
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: node src/work-replays.mjs
