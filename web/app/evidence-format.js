@@ -2,6 +2,13 @@ export const stages = ['baseline', 'candidate', 'corrected'];
 export const isRunId = (id) => typeof id === 'string' && /^[a-f0-9]{64}$/.test(id);
 const isAmount = (value) => typeof value === 'string' && /^\d{1,30}$/.test(value);
 
+export function formatAmount(value, decimals) {
+  const digits = BigInt(value).toString().padStart(decimals + 1, '0');
+  const whole = decimals ? digits.slice(0, -decimals) : digits;
+  const fraction = decimals ? digits.slice(-decimals).replace(/0+$/, '') : '';
+  return fraction ? `${whole}.${fraction}` : whole;
+}
+
 const isUnits = (value) => value === null || (typeof value === 'string' && /^-?\d{1,12}$/.test(value));
 function validGate(gate) {
   return ['pass', 'fail', 'inconclusive'].includes(gate?.status) &&

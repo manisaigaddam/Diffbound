@@ -93,6 +93,14 @@ code { overflow-wrap: anywhere; font: .8125rem/1.5 ui-monospace, monospace; }
 .replay-inputs input, .replay-inputs select { min-width: 0; border: 1px solid var(--line); border-radius: 7px; padding: 8px; background: var(--background); color: var(--text); font: inherit; }
 .live-replay button:disabled { opacity: .6; cursor: wait; }
 .replay-status { margin-top: 7px; }
+.inline-result { margin-top: 20px; border: 1px solid var(--line); border-radius: 10px; padding: clamp(12px, 3vw, 22px); background: var(--background); }
+.inline-result h3 { margin: 0; font-size: 1.13rem; }
+.inline-verdict { padding: 4px 10px; border: 1px solid currentColor; border-radius: 6px; }
+.inline-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 16px; }
+.inline-metrics > div { background: var(--panel, #171c29); border-radius: 7px; padding: 9px; }
+.inline-metrics dt { color: var(--muted); font-size: .8125rem; }
+.inline-metrics dd { margin: 4px 0 0; font-size: 1.18rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.inline-metrics small { font-size: .7rem; color: var(--muted); }
 .replay-demo h2 { font-size: 1.25rem; }
 .replay-decision { border-top: 1px solid var(--line); padding-top: 9px; }
 .preview h2 { font-size: 1.125rem; letter-spacing: -.02em; }

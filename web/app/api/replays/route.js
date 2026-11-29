@@ -1,4 +1,5 @@
 import { isRunId } from '../../evidence-format.js';
+import { getPublishedReport } from '../../report-data.js';
 
 export const dynamic = 'force-dynamic';
 const jobId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -59,7 +60,22 @@ export async function GET(request) {
   try {
     const result = await rpc('diffbound_replay_status', { p_job: id });
     if (result === null) return Response.json({ error: 'Replay was not found.' }, { status: 404 });
-    return Response.json({ state: result.state, reportId: isRunId(result.reportId) ? result.reportId : null });
+    if (result.state !== 'complete') return Response.json({ state: result.state });
+    if (!isRunId(result.reportId)) throw new Error('Replay has no published report.');
+    const report = await getPublishedReport(result.reportId);
+    if (!report?.gate) throw new Error('Replay results are not available yet.');
+    const { fixture, candidate, observations, gate } = report;
+    const stage = gate.accounting === 'gross' ? observations.candidate : observations.corrected;
+    const { debit, spendableCredit, withheld } = candidate.merchant;
+    return Response.json({
+      state: 'complete',
+      reportId: result.reportId,
+      summary: {
+        decimals: fixture.decimals, debit, spendableCredit, withheld,
+        due: stage.payment.due, invoicePaid: stage.payment.invoicePaid, shares: stage.deposit.sharesIssued,
+        verdict: gate.status, accounting: gate.accounting, workflows: gate.workflows,
+      },
+    });
   } catch {
     return Response.json({ error: 'Replay status is unavailable.' }, { status: 503 });
   }

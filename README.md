@@ -18,7 +18,7 @@ LiteSVM executes the real Token-2022 transfers. The invoice and the first vault 
 
 ## Try the public demo
 
-Open [Diffbound](https://diffbound.vercel.app), enter a transfer amount, invoice amount, and fee policy, and click **Run replay**. The form creates a Supabase job. The GitHub Actions worker runs fresh Token-2022 transfers with your inputs and returns a report link. The report shows measured spendable balances, compute use, and the results for the invoice and vault accounting models. **Compare the recorded result** lets you inspect the two accounting rules for an already completed run.
+Open [Diffbound](https://diffbound.vercel.app), enter a transfer amount, invoice amount, and fee policy, and click **Run replay**. The form creates a Supabase job. The GitHub Actions worker runs fresh Token-2022 transfers with your inputs. The result appears below the form with measured spendable balances, compute use, and the invoice and vault accounting outcomes. Open the shareable report for the full execution trace and evidence download.
 
 Run [the live queue migration](supabase/live-replays.sql) after the report schema. The scheduled worker checks the queue about every five minutes depending on runner scheduling. For an interactive demo, start **Actions → Live Replay Worker → Run workflow** to keep a runner polling for twelve minutes. The public form accepts fixture values and dispatches only the fixed Token-2022 workloads.
 
@@ -49,6 +49,8 @@ npm run verify -- ./artifacts/report.json
 `npm run demo` writes the comparison without making a red candidate exit with an error. The `gate` command exits unsuccessfully on a failed or inconclusive release. Each report includes the selected fixture, the dependency lock hash, starting token account and mint bytes, the runtime clock, observed program invocations, before and after balances, and measured compute units. The token program is supplied by the locked LiteSVM package. The comparison checks the scoped fixture accounts and clock.
 
 ## Rehearse a program upgrade
+
+The Diffbound vault program is deployed at [`CQ6sGUKxrnY8jtkEuLozXMEGsRxX6RAzYcvPCdCtZY72` on Solana devnet](https://explorer.solana.com/address/CQ6sGUKxrnY8jtkEuLozXMEGsRxX6RAzYcvPCdCtZY72?cluster=devnet). The completed migration and redemption rehearsal runs in LiteSVM.
 
 Run **Actions → Vault Rehearsal** to compile and execute both versions in LiteSVM. The harness checks a fee-free deposit in v1, confirms v1 safely declines a fee-bearing deposit in simulation, migrates the same vault accounts to v2, and checks that existing shares survived. It then deposits 100 fee-bearing tokens for 95 shares and withdraws 50 gross tokens for 47.50 spendable credit. The workflow archives both compiled binaries and the measured rehearsal report.
 

@@ -1,4 +1,4 @@
-import { stages } from './evidence-format.js';
+import { formatAmount, stages } from './evidence-format.js';
 import FeePreview from './fee-preview.jsx';
 import EvidenceImport from './evidence-import.jsx';
 import ReplayDemo from './replay-demo.jsx';
@@ -6,13 +6,7 @@ import LiveReplay from './live-replay.jsx';
 
 const names = { baseline: 'Before the change', candidate: 'Old accounting', corrected: 'Corrected accounting' };
 const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 });
-
-function formatAmount(value, decimals) {
-  const digits = BigInt(value).toString().padStart(decimals + 1, '0');
-  const whole = decimals ? digits.slice(0, -decimals) : digits;
-  const fraction = decimals ? digits.slice(-decimals).replace(/0+$/, '') : '';
-  return fraction ? `${whole}.${fraction}` : whole;
-}
+const vaultProgram = 'CQ6sGUKxrnY8jtkEuLozXMEGsRxX6RAzYcvPCdCtZY72';
 
 function Verdict({ pass, unknown = false }) {
   return (
@@ -115,6 +109,7 @@ function Evidence({ report, id }) {
         <div><dt>Fixture hash</dt><dd><code>{report.fixtureHash}</code></dd></div>
         <div><dt>Repeated replay</dt><dd>{report.deterministic ? 'Matched on independent runs' : 'Unverified'}</dd></div>
         <div><dt>Runtime</dt><dd>{report.environment}{report.runtimeVersions?.litesvm ? ` · v${report.runtimeVersions.litesvm}` : ''}</dd></div>
+        <div><dt>Devnet vault</dt><dd><a href={`https://explorer.solana.com/address/${vaultProgram}?cluster=devnet`}>View deployed rehearsal program ↗</a></dd></div>
         {workflowUrl && <div><dt>Runner</dt><dd><a href={workflowUrl}>GitHub Actions run ↗</a></dd></div>}
         {report.manifest && (
           <>
