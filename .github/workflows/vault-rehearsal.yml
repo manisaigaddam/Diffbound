@@ -1,0 +1,56 @@
+name: Vault Rehearsal
+
+on:
+  pull_request:
+    paths:
+      - 'programs/**'
+      - 'src/vault-rehearsal.mjs'
+      - 'src/checks.mjs'
+      - 'package*.json'
+      - '.github/workflows/vault-rehearsal.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'programs/**'
+      - 'src/vault-rehearsal.mjs'
+      - 'src/checks.mjs'
+      - 'package*.json'
+      - '.github/workflows/vault-rehearsal.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vault:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      MANIFEST: programs/rehearsal-vault/Cargo.toml
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --include=optional --no-audit --no-fund
+      - run: cargo test --locked --manifest-path "$MANIFEST"
+      - run: cargo test --locked --manifest-path "$MANIFEST" --features v2
+      - name: Install the Solana program compiler
+        run: cargo install --locked cargo-build-sbf --version 4.2.0
+      - name: Compile both program versions
+        run: |
+          cargo build-sbf --manifest-path "$MANIFEST" --tools-version v1.56 --arch v0 --sbf-out-dir "$PWD/artifacts/v1" -- --locked
+          cargo build-sbf --manifest-path "$MANIFEST" --tools-version v1.56 --arch v0 --sbf-out-dir "$PWD/artifacts/v2" --features v2 -- --locked
+      - name: Rehearse migration and redemption
+        run: npm run vault:rehearse -- artifacts/v1/rehearsal_vault.so artifacts/v2/rehearsal_vault.so
+      - uses: actions/upload-artifact@v6
+        with:
+          name: release-trace-vault-rehearsal
+          path: |
+            artifacts/v1/rehearsal_vault.so
+            artifacts/v2/rehearsal_vault.so
+            artifacts/vault-rehearsal.json
+          retention-days: 14

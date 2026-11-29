@@ -1,8 +1,8 @@
 import './report.css';
 
 export const metadata = {
-  title: 'Change Impact Lab',
-  description: 'Execution evidence for proposed Solana changes.',
+  title: 'Release Trace · Solana release verification',
+  description: 'Rehearse a Solana change against the same workflows and inspect the measured results.',
 };
 
 export default function Layout({ children }) {

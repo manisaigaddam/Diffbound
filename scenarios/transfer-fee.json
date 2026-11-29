@@ -1,0 +1,11 @@
+{
+  "id": "token-2022-transfer-fee",
+  "decimals": 2,
+  "transfer": "10000",
+  "supply": "100000",
+  "maxFee": "100000",
+  "baselineBps": 0,
+  "candidateBps": 500,
+  "accounting": "net",
+  "maxComputeIncrease": 3000
+}

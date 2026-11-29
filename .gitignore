@@ -2,6 +2,7 @@ node_modules/
 artifacts/
 .next/
 .vercel/
+target/
 .env
 .env.*
 !.env.example

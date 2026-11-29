@@ -2,29 +2,8 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-export const stages = ['baseline', 'candidate', 'corrected'];
-export const isRunId = (id) => typeof id === 'string' && /^[a-f0-9]{64}$/.test(id);
-const isAmount = (value) => typeof value === 'string' && /^\d{1,30}$/.test(value);
-
-function checkReport(report) {
-  const { fixture, baseline, candidate, observations } = report ?? {};
-  if (report?.schemaVersion !== 1 || !Number.isInteger(fixture?.decimals) || fixture.decimals < 0 || fixture.decimals > 18
-      || !isRunId(report.fixtureHash) || !isAmount(fixture.transfer)
-      || ![baseline, candidate].every((branch) =>
-        Number.isInteger(branch?.policy?.transferFeeBasisPoints) &&
-        [branch.merchant, branch.vault].every((flow) =>
-          [flow?.debit, flow?.spendableCredit, flow?.withheld].every(isAmount)))
-      || !stages.every((name) => {
-        const stage = observations?.[name];
-        return [stage?.pass, stage?.payment?.pass, stage?.payment?.invoicePaid, stage?.deposit?.pass]
-          .every((value) => typeof value === 'boolean')
-          && [stage.payment.due, stage.payment.spendableCredit, stage.deposit.spendableCredit, stage.deposit.sharesIssued]
-            .every(isAmount);
-      })) {
-    throw new Error('The report has an unsupported evidence format.');
-  }
-  return report;
-}
+import { checkReport, isRunId } from './evidence-format.js';
+export { isRunId } from './evidence-format.js';
 
 export async function getLocalReport() {
   if (process.env.IMPACT_LOCAL_REPORT !== '1') return null;

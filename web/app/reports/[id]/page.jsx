@@ -1,5 +1,5 @@
 import { getPublishedReport } from '../../report-data.js';
-import { Report, ReportLookup } from '../../report-view.jsx';
+import { Brand, Report, ReportLookup } from '../../report-view.jsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +16,7 @@ export default async function PublishedReport({ params }) {
   if (message) {
     return (
       <main className="wrap missing">
-        <a className="brand" href="/">Change Impact Lab</a>
+        <Brand />
         <h1>Report unavailable</h1>
         <ReportLookup error={message} />
       </main>

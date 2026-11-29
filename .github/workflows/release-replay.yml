@@ -1,0 +1,56 @@
+name: Release Replay
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      fee_bps:
+        description: Candidate transfer fee in basis points (500 = 5%)
+        type: number
+        default: 500
+      accounting:
+        description: Select gross to reproduce the red release gate
+        type: choice
+        default: net
+        options:
+          - net
+          - gross
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --include=optional --no-audit --no-fund
+      - run: npm test
+      - name: Check the candidate
+        env:
+          FEE_BPS: ${{ inputs.fee_bps }}
+          ACCOUNTING: ${{ inputs.accounting }}
+        run: |
+          if [[ -n "$FEE_BPS" ]]; then
+            npm run gate -- --fee-bps "$FEE_BPS" --accounting "$ACCOUNTING"
+          else
+            npm run gate
+          fi
+      - name: Summarize measured results
+        if: always() && hashFiles('artifacts/report.json') != ''
+        run: node src/ci-summary.mjs
+      - uses: actions/upload-artifact@v6
+        if: always() && hashFiles('artifacts/report.json') != ''
+        with:
+          name: release-trace-evidence
+          path: artifacts/report.json
+          retention-days: 14

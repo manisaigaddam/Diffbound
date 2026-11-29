@@ -8,7 +8,7 @@ export async function GET(_request, { params }) {
     const report = await getPublishedReport(id);
     if (!report) return Response.json({ error: 'Report unavailable' }, { status: 404 });
     return Response.json(report, {
-      headers: { 'Content-Disposition': `attachment; filename="change-impact-${id}.json"` },
+      headers: { 'Content-Disposition': `attachment; filename="release-trace-${id}.json"` },
     });
   } catch {
     return Response.json({ error: 'Evidence unavailable' }, { status: 502 });

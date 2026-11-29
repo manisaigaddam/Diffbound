@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { exampleReport, getLocalReport, isRunId } from './report-data.js';
+import { exampleReport, getLocalReport, getPublishedReport, isRunId } from './report-data.js';
 import { Report, ReportLookup } from './report-view.jsx';
 
 export const dynamic = 'force-dynamic';
@@ -9,10 +9,18 @@ export default async function Home({ searchParams }) {
   const typedId = typeof run === 'string' ? run.trim().toLowerCase() : '';
   const defaultId = process.env.IMPACT_DEFAULT_RUN_ID;
   if (isRunId(typedId)) redirect(`/reports/${typedId}`);
-  if (run === undefined && isRunId(defaultId)) redirect(`/reports/${defaultId}`);
 
   let local = null;
   let error;
+  if (run === undefined && isRunId(defaultId)) {
+    try {
+      const published = await getPublishedReport(defaultId);
+      if (published) return <Report report={published} id={defaultId} origin="Published run" />;
+      error = 'The configured demo report is private or unavailable.';
+    } catch {
+      error = 'The published demo report could not be loaded.';
+    }
+  }
   try {
     local = await getLocalReport();
   } catch {
