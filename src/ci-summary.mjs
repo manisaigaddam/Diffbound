@@ -4,7 +4,7 @@ const report = JSON.parse(await readFile(new URL('../artifacts/report.json', imp
 const { gate, manifest } = report;
 const verdict = (pass) => pass === null ? 'Inconclusive' : pass ? 'Pass' : 'Fail';
 const summary = [
-  '## Release Trace',
+  '## Diffbound',
   '',
   `**Release gate: ${gate.status.toUpperCase()}** using ${gate.accounting} accounting.`,
   '',

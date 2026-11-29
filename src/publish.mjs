@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { appendFile, readFile } from 'node:fs/promises';
 
 const mode = process.argv.slice(2);
 if (mode.length > 1 || (mode.length === 1 && mode[0] !== '--public')) {
@@ -39,4 +39,18 @@ if (!response.ok) {
 }
 if (await response.json() !== id) throw new Error('Supabase returned a different run ID');
 console.log(`Stored run ${id}`);
-if (mode[0] === '--public') console.log('Demo report is readable through get_impact_report.');
+if (mode[0] === '--public') {
+  console.log('Demo report is readable through get_impact_report.');
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    await appendFile(process.env.GITHUB_STEP_SUMMARY, [
+      '## Published Diffbound demo',
+      '',
+      'Copy this value into the Vercel environment variable `IMPACT_DEFAULT_RUN_ID`, then redeploy.',
+      '',
+      `\`${id}\``,
+      '',
+      `The direct report path is \`/reports/${id}\`.`,
+      '',
+    ].join('\n'));
+  }
+}

@@ -1,6 +1,6 @@
-<p align="center"><img src="web/app/icon.svg" width="76" alt="Release Trace"></p>
+<p align="center"><img src="web/app/icon.svg" width="76" alt="Diffbound"></p>
 
-# Release Trace
+# Diffbound
 
 Rehearse a Solana change with the same starting accounts and transactions. Compare what moved, what downstream workflows recorded, and what the runtime charged before you ship.
 
@@ -15,6 +15,16 @@ An invoice asks for 100 tokens. The sender pays 100, but a new 5% token fee leav
 | Fee with net accounting | 95 | Open | 95 shares | Pass |
 
 LiteSVM executes the real Token-2022 transfers. The invoice and the first vault calculations are application models. The separate vault rehearsal compiles a custom Rust program with two versions and exercises deposit, migration, and withdrawal through Token-2022 CPIs.
+
+## Try the public demo
+
+Open [Diffbound](https://diffbound.vercel.app), click **Try the demo**, then select **Test original logic** and **Test corrected logic**. A published run uses the same previously executed Token-2022 transfer for both choices. Open **Execution evidence** to see its inputs, compute measurements, and documentation capture. An illustrative example is labeled as such when a published run is unavailable.
+
+## Publish a demo without AWS
+
+1. In GitHub, open **Settings → Secrets and variables → Actions**. Add `FIRECRAWL_API_KEY` and `SUPABASE_SECRET_KEY` under **Secrets**. Add `SUPABASE_URL` under **Variables**. Apply [the schema](supabase/schema.sql) to that Supabase project if it has not been set up.
+2. Open **Actions → Publish Demo → Run workflow** on `main`. GitHub runs the replay, Firecrawl records the source documentation, and the workflow publishes the report to Supabase. Copy the 64-character report ID from the workflow's **Summary**.
+3. In Vercel, set the production variables `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `IMPACT_DEFAULT_RUN_ID`. Redeploy and open the public site in incognito. Check that it shows **Published run**, both accounting buttons respond, and **Download JSON** works.
 
 ## Run it from a fork
 

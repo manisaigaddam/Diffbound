@@ -1,0 +1,40 @@
+name: Publish Demo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --include=optional --no-audit --no-fund
+      - run: npm test
+      - name: Capture source documentation and run the replay
+        env:
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+        run: npm run upstream
+      - name: Publish the replay and print its report ID
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: npm run publish -- --public
+      - uses: actions/upload-artifact@v6
+        if: always() && hashFiles('artifacts/report.json') != ''
+        with:
+          name: diffbound-demo-evidence
+          path: |
+            artifacts/report.json
+            artifacts/upstream.json
+          retention-days: 14

@@ -1,6 +1,7 @@
 import { stages } from './evidence-format.js';
 import FeePreview from './fee-preview.jsx';
 import EvidenceImport from './evidence-import.jsx';
+import ReplayDemo from './replay-demo.jsx';
 
 const names = { baseline: 'Before the change', candidate: 'Old accounting', corrected: 'Corrected accounting' };
 const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 });
@@ -154,7 +155,7 @@ function Reproduce() {
 }
 
 export function Brand() {
-  return <a className="brand" href="/"><img src="/icon.svg" width="34" height="34" alt="" />Release Trace</a>;
+  return <a className="brand" href="/"><img src="/icon.svg" width="34" height="34" alt="" />Diffbound</a>;
 }
 
 export function Report({ report, id, origin, children }) {
@@ -162,12 +163,15 @@ export function Report({ report, id, origin, children }) {
   const amount = (value) => formatAmount(value, fixture.decimals);
   const beforeFee = percent.format(baseline.policy.transferFeeBasisPoints / 10000);
   const afterFee = percent.format(candidate.policy.transferFeeBasisPoints / 10000);
+  const demoCase = (outcome) => ({
+    pass: outcome.pass, invoicePaid: outcome.payment.invoicePaid, shares: amount(outcome.deposit.sharesIssued),
+  });
   return (
     <>
       <header className="topbar">
         <div className="wrap topbar-inner">
           <Brand />
-          <nav aria-label="Report navigation"><a href="#trace">Trace</a><a href="#reproduce">Run this test</a></nav>
+          <nav aria-label="Report navigation"><a href="#demo">Demo</a><a href="#trace">Trace</a><a href="#reproduce">Reproduce</a></nav>
           <span className="report-origin"><span className="status-dot" aria-hidden="true" />{origin}</span>
         </div>
       </header>
@@ -177,7 +181,7 @@ export function Report({ report, id, origin, children }) {
             <p className="context">Solana release verification</p>
             <h1>See what changes<br className="hero-break" /> before you ship.</h1>
             <p className="description">Run the same payment and deposit before and after a token policy change. See what the apps record, what the accounts receive, and where they disagree.</p>
-            <div className="intro-actions"><a className="button primary" href="#trace">Inspect the replay ↓</a><a className="button" href="#reproduce">Run your own</a></div>
+            <div className="intro-actions"><a className="button primary" href="#demo">Try the demo ↓</a><a className="button" href="#trace">Inspect the evidence</a></div>
           </div>
           <div className="policy-change">
             <span>Token-2022 transfer fee</span>
@@ -186,6 +190,10 @@ export function Report({ report, id, origin, children }) {
             <p>{amount(candidate.merchant.spendableCredit)} of {amount(candidate.merchant.debit)} tokens received</p>
           </div>
         </section>
+
+        <ReplayDemo recorded={Boolean(report.fixtureHash)} debit={amount(candidate.merchant.debit)}
+          credit={amount(candidate.merchant.spendableCredit)} fee={amount(candidate.merchant.withheld)}
+          cases={{ gross: demoCase(observations.candidate), net: demoCase(observations.corrected) }} />
 
         <section id="trace" className="stages" aria-label="Replay verdicts">
           {stages.map((name) => {
