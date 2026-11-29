@@ -1,0 +1,20 @@
+{
+  "name": "solana-change-impact-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "demo": "node src/replay.mjs",
+    "publish": "node --env-file-if-exists=.env src/publish.mjs",
+    "upstream": "node --env-file-if-exists=.env src/upstream.mjs"
+  },
+  "dependencies": {
+    "@solana/kit": "8.6.0",
+    "@solana/kit-plugin-litesvm": "0.23.0",
+    "@solana/kit-plugin-signer": "0.23.0",
+    "@solana-program/system": "0.16.0",
+    "@solana-program/token-2022": "0.20.1",
+    "litesvm": "1.6.1"
+  }
+}
